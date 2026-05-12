@@ -1,0 +1,194 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Razor Rush</title>
+
+<style>
+body {
+  text-align: center;
+  font-family: Arial, sans-serif;
+  background: #ffe4ec;
+  overflow: hidden;
+}
+
+h1 {
+  color: #d63384;
+}
+
+#score {
+  font-size: 22px;
+  margin: 10px;
+}
+
+#startBtn {
+  padding: 10px 20px;
+  font-size: 16px;
+  background: #d63384;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#gameArea {
+  width: 300px;
+  height: 500px;
+  margin: 20px auto;
+  background: linear-gradient(to bottom, #ffd6e7, #ffb6d5);
+  border: 4px solid #d63384;
+  border-radius: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+/* PLAYER RAZOR */
+#player {
+  width: 50px;
+  height: 60px;
+  position: absolute;
+  bottom: 10px;
+  left: 130px;
+}
+
+.blade {
+  width: 50px;
+  height: 20px;
+  background: silver;
+  border-radius: 5px 5px 0 0;
+  border: 2px solid #999;
+}
+
+.handle {
+  width: 20px;
+  height: 40px;
+  background: hotpink;
+  margin: auto;
+  border-radius: 0 0 10px 10px;
+}
+
+/* OBSTACLES */
+.obstacle {
+  width: 20px;
+  height: 20px;
+  background: red;
+  border-radius: 50%;
+  position: absolute;
+  top: 0;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Razor Rush</h1>
+
+<div id="score">Score: 0</div>
+<button id="startBtn">Start Game</button>
+
+<div id="gameArea">
+  <div id="player">
+    <div class="blade"></div>
+    <div class="handle"></div>
+  </div>
+</div>
+
+<script>
+let gameRunning = false;
+let playerX = 130;
+let score = 0;
+let player;
+
+const gameArea = document.getElementById("gameArea");
+const scoreDisplay = document.getElementById("score");
+const startBtn = document.getElementById("startBtn");
+
+startBtn.addEventListener("click", startGame);
+document.addEventListener("keydown", movePlayer);
+
+function startGame() {
+  gameRunning = true;
+  score = 0;
+  playerX = 130;
+
+  scoreDisplay.innerText = "Score: 0";
+
+  gameArea.innerHTML = `
+    <div id="player">
+      <div class="blade"></div>
+      <div class="handle"></div>
+    </div>
+  `;
+
+  player = document.getElementById("player");
+  player.style.left = playerX + "px";
+
+  gameLoop();
+  spawnObstacle();
+}
+
+function movePlayer(e) {
+  if (!gameRunning) return;
+
+  if (e.key === "ArrowLeft" && playerX > 0) {
+    playerX -= 20;
+  }
+
+  if (e.key === "ArrowRight" && playerX < 250) {
+    playerX += 20;
+  }
+
+  player.style.left = playerX + "px";
+}
+
+function spawnObstacle() {
+  if (!gameRunning) return;
+
+  const obs = document.createElement("div");
+  obs.className = "obstacle";
+  obs.style.left = Math.random() * 280 + "px";
+
+  gameArea.appendChild(obs);
+
+  let fall = setInterval(() => {
+    let top = obs.offsetTop;
+    obs.style.top = top + 5 + "px";
+
+    // collision detection
+    if (
+      top > 450 &&
+      obs.offsetLeft < playerX + 50 &&
+      obs.offsetLeft + 20 > playerX
+    ) {
+      endGame();
+      clearInterval(fall);
+    }
+
+    // remove if off screen
+    if (top > 500) {
+      obs.remove();
+      clearInterval(fall);
+    }
+
+  }, 30);
+
+  setTimeout(spawnObstacle, 1000);
+}
+
+function gameLoop() {
+  if (!gameRunning) return;
+
+  score++;
+  scoreDisplay.innerText = "Score: " + score;
+
+  setTimeout(gameLoop, 200);
+}
+
+function endGame() {
+  gameRunning = false;
+  alert("Game Over! Score: " + score);
+}
+</script>
+
+</body>
+</html>
